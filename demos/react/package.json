@@ -58,5 +58,11 @@
     "vitest": "5.1.2"
   },
   "prettier": "@ionic/prettier-config",
-  "description": "Ionic React demo for ionic-appauth"
+  "description": "Ionic React demo for ionic-appauth",
+  "overrides": {
+    "ionic-appauth": {
+      "capacitor-secure-storage-plugin": "$capacitor-secure-storage-plugin",
+      "@capacitor/core": "$@capacitor/core"
+    }
+  }
 }
