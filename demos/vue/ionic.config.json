@@ -1,5 +1,7 @@
 {
-  "name": "ionic-appauth-vue-demo",
-  "integrations": {},
-  "type": "vue"
+  "name": "Vue Demo",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
 }

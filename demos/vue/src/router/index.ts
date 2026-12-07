@@ -1,60 +1,60 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
-import { RouteRecordRaw } from 'vue-router';
-import Home from '../views/Home.vue'
-import Landing from '../views/Landing.vue'
-import Redirect from '../views/Redirect.vue'
-import EndRedirect from '../views/EndRedirect.vue'
-import { Auth } from '@/services/AuthService';
+import { firstValueFrom } from 'rxjs';
 import { filter, switchMap, take } from 'rxjs/operators';
+import type { RouteRecordRaw } from 'vue-router';
 
-const routes: Array<RouteRecordRaw> = [
+import { Auth } from '@/services/AuthService';
+import EndRedirectPage from '@/views/EndRedirectPage.vue';
+import HomePage from '@/views/HomePage.vue';
+import LandingPage from '@/views/LandingPage.vue';
+import RedirectPage from '@/views/RedirectPage.vue';
+
+const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: '/home'
+    redirect: '/home',
   },
   {
     path: '/home',
     name: 'Home',
-    component: Home
+    component: HomePage,
+    meta: { requiresAuth: true },
   },
   {
     path: '/landing',
     name: 'Landing',
-    component: Landing
+    component: LandingPage,
   },
   {
     path: '/authcallback',
     name: 'Redirect',
-    component: Redirect
+    component: RedirectPage,
   },
   {
     path: '/endsession',
     name: 'EndRedirect',
-    component: EndRedirect
-  }
-]
+    component: EndRedirectPage,
+  },
+];
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
-  routes
-})
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+});
 
-router.beforeEach((to, from, next) => {
-  if (to.name === 'Home') {
+const isAuthenticated = () =>
+  firstValueFrom(
     Auth.Instance.initComplete$.pipe(
-      filter(complete => complete),
+      filter((complete) => complete),
       switchMap(() => Auth.Instance.isAuthenticated$),
-      take(1))
-      .subscribe((isAuthenticated) => {
-        if (isAuthenticated) {
-          next();
-        } else {
-          next({path: '/landing'})
-        }
-      });
-  } else {
-    next();
-  }
-})
+      take(1),
+    ),
+  );
 
-export default router
+router.beforeEach(async (to) => {
+  if (to.meta.requiresAuth && !(await isAuthenticated())) {
+    return '/landing';
+  }
+});
+
+export default router;
