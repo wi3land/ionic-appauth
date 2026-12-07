@@ -2,7 +2,7 @@ import {
   AuthorizationRequestHandler,
   StorageBackend,
   BasicQueryStringUtils,
-  DefaultCrypto,
+  Crypto,
   AuthorizationServiceConfiguration,
   AuthorizationRequest,
   AuthorizationRequestResponse,
@@ -13,7 +13,7 @@ export declare class IonicAuthorizationRequestHandler extends AuthorizationReque
   private browser;
   private storage;
   private generateRandom;
-  constructor(browser: Browser, storage: StorageBackend, utils?: BasicQueryStringUtils, generateRandom?: DefaultCrypto);
+  constructor(browser: Browser, storage: StorageBackend, utils?: BasicQueryStringUtils, generateRandom?: Crypto);
   performAuthorizationRequest(configuration: AuthorizationServiceConfiguration, request: AuthorizationRequest): Promise<void>;
   protected completeAuthorizationRequest(): Promise<AuthorizationRequestResponse>;
   private getAuthorizationRequest;

@@ -10,6 +10,7 @@ import {
   AuthorizationServiceConfiguration,
   TokenResponse,
   AuthorizationRequest,
+  Crypto,
   AuthorizationResponse,
   AuthorizationError,
   TokenRequestHandler,
@@ -33,6 +34,7 @@ export declare class AuthService implements IAuthService {
   protected browser: Browser;
   protected storage: StorageBackend;
   protected requestor: Requestor;
+  protected crypto: Crypto;
   private _configuration?;
   private _authConfig?;
   private _authSubject;
@@ -47,7 +49,7 @@ export declare class AuthService implements IAuthService {
   protected userInfoHandler: UserInfoHandler;
   protected requestHandler: AuthorizationRequestHandler;
   protected endSessionHandler: EndSessionHandler;
-  constructor(browser?: Browser, storage?: StorageBackend, requestor?: Requestor);
+  constructor(browser?: Browser, storage?: StorageBackend, requestor?: Requestor, crypto?: Crypto);
   /**
    * @deprecated independant observers have been replaced by Rxjs
    * this will be removed in a future release
