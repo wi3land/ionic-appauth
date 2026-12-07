@@ -83,7 +83,7 @@
     "@capacitor/core": ">=6.0.0",
     "@capacitor/preferences": ">=6.0.0",
     "@ionic/storage": "^4.0.0",
-    "capacitor-secure-storage-plugin": ">=0.10.0"
+    "capacitor-secure-storage-plugin": "^0.10.0"
   },
   "overrides": {
     "glob": "14.0.8",
