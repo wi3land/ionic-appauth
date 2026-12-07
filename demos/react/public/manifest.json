@@ -1,6 +1,6 @@
 {
-  "short_name": "Ionic App",
-  "name": "My Ionic App",
+  "short_name": "AppAuth Demo",
+  "name": "Ionic AppAuth React Demo",
   "icons": [
     {
       "src": "assets/icon/favicon.png",

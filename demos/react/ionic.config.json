@@ -1,7 +1,7 @@
 {
-  "name": "ionic-appauth-react-demo",
+  "name": "React Demo",
   "integrations": {
     "capacitor": {}
   },
-  "type": "react"
+  "type": "react-vite"
 }

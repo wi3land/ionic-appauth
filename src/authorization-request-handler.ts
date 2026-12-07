@@ -2,6 +2,7 @@ import {
   AuthorizationRequestHandler,
   StorageBackend,
   BasicQueryStringUtils,
+  Crypto,
   DefaultCrypto,
   AuthorizationServiceConfiguration,
   AuthorizationRequest,
@@ -29,7 +30,7 @@ export class IonicAuthorizationRequestHandler extends AuthorizationRequestHandle
     private browser: Browser,
     private storage: StorageBackend,
     utils = new BasicQueryStringUtils(),
-    private generateRandom = new DefaultCrypto(),
+    private generateRandom: Crypto = new DefaultCrypto(),
   ) {
     super(utils, generateRandom);
   }
@@ -75,7 +76,7 @@ export class IonicAuthorizationRequestHandler extends AuthorizationRequestHandle
     if (authRequest == null) {
       throw new Error('No Auth Request Available');
     }
-    return new AuthorizationRequest(JSON.parse(authRequest));
+    return new AuthorizationRequest(JSON.parse(authRequest), this.generateRandom);
   }
 
   private getAuthorizationError(queryParams: StringMap): AuthorizationError {

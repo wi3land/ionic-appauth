@@ -1,37 +1,41 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { IAuthAction, AuthActions, AuthService } from 'ionic-appauth';
-import { NavController } from '@ionic/angular';
-import { Subscription } from 'rxjs';
+import { JsonPipe } from '@angular/common';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
+import { AuthActions, AuthService } from 'ionic-appauth';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-landing',
-  templateUrl: './landing.page.html',
-  styleUrls: ['./landing.page.scss'],
+  templateUrl: 'landing.page.html',
+  imports: [JsonPipe, IonButton, IonCard, IonCardContent, IonCardHeader, IonContent, IonHeader, IonTitle, IonToolbar],
 })
-export class LandingPage implements OnInit, OnDestroy {
-  events$ = this.auth.events$;
-  sub: Subscription;
+export class LandingPage {
+  private readonly auth = inject(AuthService);
+  private readonly navCtrl = inject(NavController);
 
-  constructor(
-    private auth: AuthService,
-    private navCtrl: NavController
-  ) { }
+  readonly event = toSignal(this.auth.events$);
 
-  ngOnInit() {
-    this.sub = this.auth.events$.subscribe((action) => this.onSignInSuccess(action));
+  constructor() {
+    this.auth.events$
+      .pipe(
+        filter((action) => action.action === AuthActions.SignInSuccess),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe(() => this.navCtrl.navigateRoot('home'));
   }
 
-  ngOnDestroy() {
-    this.sub.unsubscribe();
-  }
-
-  private onSignInSuccess(action: IAuthAction) {
-    if (action.action === AuthActions.SignInSuccess) {
-      this.navCtrl.navigateRoot('home');
-    }
-  }
-
-  public signIn() {
+  signIn(): void {
     this.auth.signIn();
   }
 }

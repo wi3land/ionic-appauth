@@ -4,26 +4,24 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="ion-padding">
   <ion-button (click)="getUserInfo()">Get User Details</ion-button>
   <ion-button (click)="refreshToken()">Refresh Token</ion-button>
   <ion-button (click)="signOut()">Sign Out</ion-button>
 
-  <ion-card *ngIf="events$ | async as event">
-    <ion-card-header>
-      Action Data
-    </ion-card-header>
+  @if (user(); as user) {
+  <ion-card id="user-info">
+    <ion-card-header>User Info</ion-card-header>
     <ion-card-content>
-      {{event | json}}
+      <pre>{{ user | json }}</pre>
     </ion-card-content>
   </ion-card>
-
-  <ion-card *ngIf="user$ | async as user">
-    <ion-card-header>
-      User Info
-    </ion-card-header>
+  } @if (event(); as event) {
+  <ion-card>
+    <ion-card-header>Action Data</ion-card-header>
     <ion-card-content>
-      {{user | json}}
+      <pre>{{ event | json }}</pre>
     </ion-card-content>
   </ion-card>
+  }
 </ion-content>

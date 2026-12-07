@@ -1,10 +1,6 @@
 # Specifies intentionally untracked files to ignore when using Git
 # http://git-scm.com/docs/gitignore
 
-# native
-/android
-/ios
-
 *~
 *.sw[mnpcod]
 .tmp
@@ -26,10 +22,20 @@ npm-debug.log*
 /.sass-cache
 /.sourcemaps
 /.versions
-/.vscode
+/.vscode/*
+!/.vscode/extensions.json
 /coverage
 /dist
 /node_modules
 /platforms
 /plugins
 /www
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Commit the lockfile even though demos/.gitignore ignores lockfiles
+!/package-lock.json

@@ -1,7 +1,7 @@
 {
-  "name": "ionic-appauth-capacitor-demo",
+  "name": "Angular Demo",
   "integrations": {
     "capacitor": {}
   },
-  "type": "angular"
+  "type": "angular-standalone"
 }

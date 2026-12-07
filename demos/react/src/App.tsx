@@ -1,12 +1,12 @@
-import React from 'react';
-import { Redirect, Route } from 'react-router-dom';
-import { IonApp, IonRouterOutlet } from '@ionic/react';
+import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import Landing from './pages/Landing';
-import Home from './pages/Home';
-import LoginRedirect from './pages/Redirect';
+import { Navigate, Route } from 'react-router-dom';
+
 import EndRedirect from './pages/EndRedirect';
-import { PrivateRoute } from './routes/PrivateRoute';
+import Home from './pages/Home';
+import Landing from './pages/Landing';
+import Redirect from './pages/Redirect';
+import PrivateRoute from './routes/PrivateRoute';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -24,18 +24,38 @@ import '@ionic/react/css/text-transformation.css';
 import '@ionic/react/css/flex-utils.css';
 import '@ionic/react/css/display.css';
 
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* import '@ionic/react/css/palettes/dark.always.css'; */
+/* import '@ionic/react/css/palettes/dark.class.css'; */
+import '@ionic/react/css/palettes/dark.system.css';
+
 /* Theme variables */
 import './theme/variables.css';
+
+setupIonicReact();
 
 const App: React.FC = () => (
   <IonApp>
     <IonReactRouter>
       <IonRouterOutlet>
-        <Route path="/landing" component={Landing} exact />
-        <PrivateRoute path="/home" component={Home} exact />
-        <Route path="/authcallback" component={LoginRedirect} exact />
-        <Route path="/endsession" component={EndRedirect} exact />
-        <Route exact path="/" render={() => <Redirect to="/home" />} />
+        <Route path="/landing" element={<Landing />} />
+        <Route
+          path="/home"
+          element={
+            <PrivateRoute>
+              <Home />
+            </PrivateRoute>
+          }
+        />
+        <Route path="/authcallback" element={<Redirect />} />
+        <Route path="/endsession" element={<EndRedirect />} />
+        <Route path="/" element={<Navigate to="/home" replace />} />
       </IonRouterOutlet>
     </IonReactRouter>
   </IonApp>

@@ -4,14 +4,15 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="ion-padding">
   <ion-button (click)="signIn()">Sign In</ion-button>
-  <ion-card *ngIf="events$ | async as event">
-    <ion-card-header>
-      Action Data
-    </ion-card-header>
+
+  @if (event(); as event) {
+  <ion-card>
+    <ion-card-header>Action Data</ion-card-header>
     <ion-card-content>
-      {{event | json}}
+      <pre>{{ event | json }}</pre>
     </ion-card-content>
   </ion-card>
+  }
 </ion-content>

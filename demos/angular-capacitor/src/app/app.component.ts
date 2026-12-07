@@ -1,25 +1,11 @@
 import { Component } from '@angular/core';
-import { SplashScreen } from '@capacitor/splash-screen';
-
-import { Platform } from '@ionic/angular';
-import { AuthService } from 'ionic-appauth';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
 @Component({
   selector: 'app-root',
-  templateUrl: 'app.component.html'
+  templateUrl: 'app.component.html',
+  imports: [IonApp, IonRouterOutlet],
 })
 export class AppComponent {
-  constructor(
-    private platform: Platform,
-    private auth: AuthService,
-  ) {
-    this.initializeApp();
-  }
-
-  initializeApp() {
-    this.platform.ready().then(async () => {
-      await this.auth.init();
-      SplashScreen.hide();
-    });
-  }
+  constructor() {}
 }
