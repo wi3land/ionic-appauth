@@ -14,6 +14,7 @@ import {
   TokenResponse,
   AuthorizationRequestJson,
   AuthorizationRequest,
+  Crypto,
   DefaultCrypto,
   GRANT_TYPE_AUTHORIZATION_CODE,
   TokenRequestJson,
@@ -54,6 +55,7 @@ export class AuthService implements IAuthService {
   private _authSubject: AuthSubject = new AuthSubject();
   private _actionHistory: ActionHistoryObserver = new ActionHistoryObserver();
   private _session: SessionObserver = new SessionObserver();
+  private _initialized = false;
 
   private _authSubjectV2 = new BehaviorSubject<IAuthAction>(AuthActionBuilder.Init());
   private _tokenSubject = new BehaviorSubject<TokenResponse>(undefined);
@@ -70,10 +72,11 @@ export class AuthService implements IAuthService {
     protected browser: Browser = new DefaultBrowser(),
     protected storage: StorageBackend = new LocalStorageBackend(),
     protected requestor: Requestor = new JQueryRequestor(),
+    protected crypto: Crypto = new DefaultCrypto(),
   ) {
     this.tokenHandler = new BaseTokenRequestHandler(requestor);
     this.userInfoHandler = new IonicUserInfoHandler(requestor);
-    this.requestHandler = new IonicAuthorizationRequestHandler(browser, storage);
+    this.requestHandler = new IonicAuthorizationRequestHandler(browser, storage, undefined, crypto);
     this.endSessionHandler = new IonicEndSessionHandler(browser);
   }
 
@@ -141,6 +144,7 @@ export class AuthService implements IAuthService {
 
   public async init() {
     this.setupAuthorizationNotifier();
+    this._initialized = true;
     this.loadTokenFromStorage();
     this.addActionObserver(this._actionHistory);
     this.addActionObserver(this._session);
@@ -228,7 +232,7 @@ export class AuthService implements IAuthService {
       idTokenHint: idTokenHint,
       state: state || undefined,
     };
-    let request: EndSessionRequest = new EndSessionRequest(requestJson);
+    let request: EndSessionRequest = new EndSessionRequest(requestJson, this.crypto);
     let returnedUrl: string | undefined = await this.endSessionHandler.performEndSessionRequest(await this.configuration, request);
 
     //callback may come from showWindow or via another method
@@ -247,7 +251,7 @@ export class AuthService implements IAuthService {
       state: state || undefined,
     };
 
-    let request = new AuthorizationRequest(requestJson, new DefaultCrypto(), this.authConfig.pkce);
+    let request = new AuthorizationRequest(requestJson, this.crypto, this.authConfig.pkce);
     if (this.authConfig.pkce) await request.setupCodeVerifier();
 
     return this.requestHandler.performAuthorizationRequest(await this.configuration, request);
@@ -342,6 +346,12 @@ export class AuthService implements IAuthService {
   }
 
   public async signIn(authExtras?: StringMap, state?: string) {
+    if (!this._initialized) {
+      const error = new Error('Trying to sign in before AuthService is initialized!');
+      this.notifyActionListers(AuthActionBuilder.SignInFailed(error));
+      throw error;
+    }
+
     await this.performAuthorizationRequest(authExtras, state).catch((response) => {
       this.notifyActionListers(AuthActionBuilder.SignInFailed(response));
     });

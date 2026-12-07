@@ -19,7 +19,6 @@ npm install ionic-appauth
 ## Examples
 
 Demos have been moved into the main repository to centralise issues.
-- Angular/Cordova: https://github.com/wi3land/ionic-appauth/tree/master/demos/angular-cordova<br />
 - Angular/Capacitor: https://github.com/wi3land/ionic-appauth/tree/master/demos/angular-capacitor<br />
 - React: https://github.com/wi3land/ionic-appauth/tree/master/demos/react<br />
 - Vue: https://github.com/wi3land/ionic-appauth/tree/master/demos/vue<br />
