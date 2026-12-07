@@ -1,9 +1,18 @@
-import { mount } from '@vue/test-utils'
-import Home from '@/views/Home.vue'
+import { mount } from '@vue/test-utils';
+import { describe, expect, test } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
-describe('Home.vue', () => {
-  it('renders home vue', () => {
-    const wrapper = mount(Home)
-    expect(wrapper.text()).toMatch('Ready to create an app?')
-  })
-})
+import LandingPage from '@/views/LandingPage.vue';
+
+describe('LandingPage.vue', () => {
+  test('renders a sign in button', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: LandingPage }],
+    });
+    await router.push('/');
+
+    const wrapper = mount(LandingPage, { global: { plugins: [router] } });
+    expect(wrapper.text()).toMatch('Sign In');
+  });
+});
