@@ -63,6 +63,7 @@
     "ionic-appauth": {
       "capacitor-secure-storage-plugin": "$capacitor-secure-storage-plugin",
       "@capacitor/core": "$@capacitor/core"
-    }
+    },
+    "tar": "8.1.5"
   }
 }
