@@ -1,51 +1,38 @@
-import React, { useState } from 'react';
 import {
+  IonButton,
   IonContent,
   IonHeader,
+  IonPage,
   IonTitle,
   IonToolbar,
-  IonButton,
-  IonPage,
+  useIonRouter,
+  useIonViewDidLeave,
   useIonViewWillEnter,
-  useIonViewDidLeave
 } from '@ionic/react';
+import { AuthActionBuilder, AuthActions } from 'ionic-appauth';
+import { useRef, useState } from 'react';
+import type { Subscription } from 'rxjs';
 
-import { ActionCard } from '../components';
+import ActionCard from '../components/ActionCard';
 import { Auth } from '../services/AuthService';
-import { AuthActions, AuthActionBuilder } from 'ionic-appauth';
-import { RouteComponentProps } from 'react-router';
-import { Subscription } from 'rxjs';
 
-interface LandingPageProps extends RouteComponentProps {
-}
-
-const Landing: React.FC<LandingPageProps> = (props: LandingPageProps) => {
-
-  const [action, setAction] = useState(AuthActionBuilder.Init);
-
-  let sub: Subscription;
+const Landing: React.FC = () => {
+  const router = useIonRouter();
+  const [action, setAction] = useState(AuthActionBuilder.Init());
+  const sub = useRef<Subscription>(undefined);
 
   useIonViewWillEnter(() => {
-    sub = Auth.Instance.events$.subscribe((action) => {
-      setAction(action)
+    sub.current = Auth.Instance.events$.subscribe((action) => {
+      setAction(action);
       if (action.action === AuthActions.SignInSuccess) {
-        // The pause below helps alleviate the following error in iOS:
-        //   SecurityError: Attempt to use history.replaceState() more than 100 times per 30 seconds
-        // However, it doesn't solve it completely as it happen if you log out and log in again.
-        // Similar behavior happens in Android on subsequent logins.
-        setInterval(() => props.history.replace('home'), 500)
+        router.push('/home', 'root', 'replace');
       }
     });
   });
 
   useIonViewDidLeave(() => {
-    sub.unsubscribe();
+    sub.current?.unsubscribe();
   });
-
-  function handleSignIn(e: any) {
-    e.preventDefault();
-    Auth.Instance.signIn();
-  }
 
   return (
     <IonPage>
@@ -55,8 +42,8 @@ const Landing: React.FC<LandingPageProps> = (props: LandingPageProps) => {
         </IonToolbar>
       </IonHeader>
       <IonContent>
-        <IonButton onClick={handleSignIn}>Sign In</IonButton>
-        <ActionCard action={action}></ActionCard>
+        <IonButton onClick={() => Auth.Instance.signIn()}>Sign In</IonButton>
+        <ActionCard action={action} />
       </IonContent>
     </IonPage>
   );

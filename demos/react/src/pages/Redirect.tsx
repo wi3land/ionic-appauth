@@ -1,39 +1,35 @@
-import React from 'react';
+import { IonContent, IonPage, useIonRouter, useIonViewDidEnter, useIonViewDidLeave } from '@ionic/react';
+import { AuthActions } from 'ionic-appauth';
+import { useRef } from 'react';
+import type { Subscription } from 'rxjs';
 
 import { Auth } from '../services/AuthService';
-import { AuthActions } from 'ionic-appauth';
-import { RouteComponentProps } from 'react-router';
-import { useIonViewDidLeave, useIonViewDidEnter, IonPage } from '@ionic/react';
-import { Subscription } from 'rxjs';
 
-interface LoginRedirectPageProps extends RouteComponentProps {}
-
-const LoginRedirect: React.FC<LoginRedirectPageProps> = (props: LoginRedirectPageProps) => {
-  let sub: Subscription;
+const Redirect: React.FC = () => {
+  const router = useIonRouter();
+  const sub = useRef<Subscription>(undefined);
 
   useIonViewDidEnter(() => {
-    const url = window.location.origin + props.location.pathname + props.location.search;
-    Auth.Instance.authorizationCallback(url);
-    sub = Auth.Instance.events$.subscribe((action) => {
+    sub.current = Auth.Instance.events$.subscribe((action) => {
       if (action.action === AuthActions.SignInSuccess) {
-        setInterval(() => props.history.replace('home'), 2500)
+        router.push('/home', 'root', 'replace');
       }
-
       if (action.action === AuthActions.SignInFailed) {
-        setInterval(() => props.history.replace('landing'), 2500)
+        router.push('/landing', 'root', 'replace');
       }
     });
+    Auth.Instance.authorizationCallback(window.location.href);
   });
 
   useIonViewDidLeave(() => {
-    sub.unsubscribe();
+    sub.current?.unsubscribe();
   });
 
   return (
     <IonPage>
-      <p>Signing in...</p>
+      <IonContent className="ion-padding">Signing in...</IonContent>
     </IonPage>
   );
 };
 
-export default LoginRedirect;
+export default Redirect;

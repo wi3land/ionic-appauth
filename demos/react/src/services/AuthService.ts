@@ -1,30 +1,34 @@
-import { isPlatform } from '@ionic/react';
 import { App } from '@capacitor/app';
-import { AuthService } from 'ionic-appauth';
+import { Capacitor } from '@capacitor/core';
+import { FetchRequestor } from '@openid/appauth';
+import { AuthService, DefaultBrowser } from 'ionic-appauth';
 import { CapacitorBrowser, CapacitorSecureStorage } from 'ionic-appauth/lib/capacitor';
-import { AxiosRequestor } from './AxiosService';
-import { CapacitorRequestor } from './CapacitorService';
+
+import { CapacitorRequestor } from './CapacitorRequestor';
 
 export class Auth {
-
   private static authService: AuthService | undefined;
 
-  private static buildAuthInstance() {
-    const requestor = isPlatform('ios') ? new CapacitorRequestor() : new AxiosRequestor();
-    const authService = new AuthService(new CapacitorBrowser(), new CapacitorSecureStorage(), requestor);
+  private static buildAuthInstance(): AuthService {
+    const isNative = Capacitor.isNativePlatform();
+    // The Capacitor Browser plugin has no window to close on the web, so the web
+    // build redirects in the same window with DefaultBrowser instead.
+    const browser = isNative ? new CapacitorBrowser() : new DefaultBrowser();
+    const requestor = isNative ? new CapacitorRequestor() : new FetchRequestor();
+    const authService = new AuthService(browser, new CapacitorSecureStorage(), requestor);
     authService.authConfig = {
       client_id: 'appauth',
       server_host: 'https://localhost:5001',
-      redirect_url: isPlatform('capacitor') ? 'com.appauth.demo://callback' : window.location.origin + '/authcallback',
-      end_session_redirect_url: isPlatform('capacitor') ?  'com.appauth.demo://endSession' : window.location.origin + '/endsession',
+      redirect_url: isNative ? 'com.appauth.demo://callback' : window.location.origin + '/authcallback',
+      end_session_redirect_url: isNative ? 'com.appauth.demo://endSession' : window.location.origin + '/endsession',
       scopes: 'openid offline_access',
-      pkce: true
-    }
+      pkce: true,
+    };
 
-    if (isPlatform('capacitor')) {
-      App.addListener('appUrlOpen', (data: any) => {
-        if ((data.url).indexOf(authService.authConfig.redirect_url) === 0) {
-          authService.authorizationCallback(data.url);
+    if (isNative) {
+      App.addListener('appUrlOpen', ({ url }) => {
+        if (url.startsWith(authService.authConfig.redirect_url)) {
+          authService.authorizationCallback(url);
         } else {
           authService.endSessionCallback();
         }
@@ -39,7 +43,6 @@ export class Auth {
     if (!this.authService) {
       this.authService = this.buildAuthInstance();
     }
-
     return this.authService;
   }
 }

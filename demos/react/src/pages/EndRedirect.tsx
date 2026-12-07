@@ -1,22 +1,18 @@
-import React from 'react';
+import { IonContent, IonPage, useIonRouter, useIonViewDidEnter } from '@ionic/react';
 
 import { Auth } from '../services/AuthService';
-import { RouteComponentProps } from 'react-router';
-import { useIonViewWillEnter, IonPage } from '@ionic/react';
 
-interface EndRedirectPageProps extends RouteComponentProps {
-}
+const EndRedirect: React.FC = () => {
+  const router = useIonRouter();
 
-const EndRedirect: React.FC<EndRedirectPageProps> = (props: EndRedirectPageProps) => {
-
-  useIonViewWillEnter(() => {
+  useIonViewDidEnter(() => {
     Auth.Instance.endSessionCallback();
-    setInterval(() => props.history.replace('landing'), 2500)
+    router.push('/landing', 'root', 'replace');
   });
 
   return (
     <IonPage>
-      <p>Signing out...</p>
+      <IonContent className="ion-padding">Signing out...</IonContent>
     </IonPage>
   );
 };
