@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 
 import { Platform } from '@ionic/angular';
-import { AuthService } from 'ionic-appauth';
 
 @Component({
   selector: 'app-root',
@@ -11,14 +10,12 @@ import { AuthService } from 'ionic-appauth';
 export class AppComponent {
   constructor(
     private platform: Platform,
-    private auth: AuthService,
   ) {
     this.initializeApp();
   }
 
   initializeApp() {
-    this.platform.ready().then(async () => {
-      await this.auth.init();
+    this.platform.ready().then(() => {
       SplashScreen.hide();
     });
   }

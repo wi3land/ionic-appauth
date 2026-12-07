@@ -7,7 +7,7 @@ import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { CoreModule } from './core/core.module';
-import {AuthService} from "../../../../lib";
+import { AuthService } from 'ionic-appauth';
 
 @NgModule({
   declarations: [AppComponent],
@@ -22,7 +22,7 @@ import {AuthService} from "../../../../lib";
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     {
       provide: APP_INITIALIZER,
-      useFactory: (authService: AuthService) => authService.init(),
+      useFactory: (authService: AuthService) => () => authService.init(),
       deps: [AuthService]
     },
   ],
