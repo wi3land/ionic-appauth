@@ -23,6 +23,7 @@ import { AuthService } from 'ionic-appauth';
     {
       provide: APP_INITIALIZER,
       useFactory: (authService: AuthService) => () => authService.init(),
+      multi: true,
       deps: [AuthService]
     },
   ],
