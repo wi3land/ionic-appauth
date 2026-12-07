@@ -1,4 +1,4 @@
-import { Crypto } from '@openid/appauth/built/crypto_utils';
+import { Crypto } from '@openid/appauth';
 export interface EndSessionRequestJson {
   idTokenHint: string;
   postLogoutRedirectURI: string;

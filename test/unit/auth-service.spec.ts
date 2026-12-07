@@ -24,11 +24,11 @@ const token = new TokenResponse({
 async function buildAuthServiceAndInit(withToken: boolean): Promise<AuthService> {
   const mockedRequestorClass: JQueryRequestor = mock(JQueryRequestor);
   const authServiceConfigJson: AuthorizationServiceConfigurationJson = {
-    authorization_endpoint: '',
-    token_endpoint: 'token_endpointTest',
-    revocation_endpoint: 'revocation_endpointTest',
-    end_session_endpoint: 'end_session_endpointTest',
-    userinfo_endpoint: 'userinfo_endpointTest',
+    authorization_endpoint: 'https://issuer.example.com/authorize',
+    token_endpoint: 'https://issuer.example.com/token',
+    revocation_endpoint: 'https://issuer.example.com/revoke',
+    end_session_endpoint: 'https://issuer.example.com/logout',
+    userinfo_endpoint: 'https://issuer.example.com/userinfo',
   };
   when(mockedRequestorClass.xhr<AuthorizationServiceConfigurationJson>(anything())).thenReturn(
     new Promise((resolve) => resolve(authServiceConfigJson)),

@@ -78,7 +78,7 @@ export declare class AuthService implements IAuthService {
   ): void;
   protected internalAuthorizationCallback(url: string): Promise<void>;
   protected internalEndSessionCallback(): Promise<void>;
-  protected performEndSessionRequest(state?: string): Promise<void>;
+  protected performEndSessionRequest(state?: string, idTokenHint?: string): Promise<void>;
   protected performAuthorizationRequest(authExtras?: StringMap, state?: string): Promise<void>;
   protected requestAccessToken(code: string, codeVerifier?: string): Promise<void>;
   protected requestTokenRefresh(): Promise<void>;
