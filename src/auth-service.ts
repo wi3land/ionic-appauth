@@ -347,7 +347,7 @@ export class AuthService implements IAuthService {
     if (!this._notifier) {
       throw new Error('Trying to sign in before AuthService is initialized!');
     }
-    
+
     await this.performAuthorizationRequest(authExtras, state).catch((response) => {
       this.notifyActionListers(AuthActionBuilder.SignInFailed(response));
     });
