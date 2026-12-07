@@ -59,6 +59,7 @@
   "prettier": "@ionic/prettier-config",
   "description": "An Ionic project",
   "overrides": {
-    "capacitor-secure-storage-plugin": "$capacitor-secure-storage-plugin"
+    "capacitor-secure-storage-plugin": "$capacitor-secure-storage-plugin",
+    "tar": "8.1.5"
   }
 }
