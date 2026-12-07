@@ -54,6 +54,7 @@ export class AuthService implements IAuthService {
   private _authSubject: AuthSubject = new AuthSubject();
   private _actionHistory: ActionHistoryObserver = new ActionHistoryObserver();
   private _session: SessionObserver = new SessionObserver();
+  private _initialized = false;
 
   private _authSubjectV2 = new BehaviorSubject<IAuthAction>(AuthActionBuilder.Init());
   private _tokenSubject = new BehaviorSubject<TokenResponse>(undefined);
@@ -141,6 +142,7 @@ export class AuthService implements IAuthService {
 
   public async init() {
     this.setupAuthorizationNotifier();
+    this._initialized = true;
     this.loadTokenFromStorage();
     this.addActionObserver(this._actionHistory);
     this.addActionObserver(this._session);
@@ -342,6 +344,12 @@ export class AuthService implements IAuthService {
   }
 
   public async signIn(authExtras?: StringMap, state?: string) {
+    if (!this._initialized) {
+      const error = new Error('Trying to sign in before AuthService is initialized!');
+      this.notifyActionListers(AuthActionBuilder.SignInFailed(error));
+      throw error;
+    }
+
     await this.performAuthorizationRequest(authExtras, state).catch((response) => {
       this.notifyActionListers(AuthActionBuilder.SignInFailed(response));
     });

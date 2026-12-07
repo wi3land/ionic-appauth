@@ -38,6 +38,7 @@ export declare class AuthService implements IAuthService {
   private _authSubject;
   private _actionHistory;
   private _session;
+  private _initialized;
   private _authSubjectV2;
   private _tokenSubject;
   private _userSubject;

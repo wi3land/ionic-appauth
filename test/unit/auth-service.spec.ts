@@ -66,6 +66,19 @@ async function buildAuthServiceAndInit(withToken: boolean): Promise<AuthService>
 }
 
 describe('auth service Tests', () => {
+  it(`should reject signIn before init`, async () => {
+    const authService = new AuthService(
+      instance(mock(DefaultBrowser)),
+      new LocalStorageBackend(new Storage()),
+      instance(mock(JQueryRequestor)),
+    );
+
+    let lastAction: IAuthAction | undefined;
+    authService.events$.subscribe((action) => (lastAction = action));
+    await chai.expect(authService.signIn()).to.be.rejectedWith('Trying to sign in before AuthService is initialized!');
+    chai.expect(lastAction?.action).to.equal(AuthActions.SignInFailed);
+  });
+
   it(`should do without error init, signin and signOut`, async () => {
     const authService: AuthService = await buildAuthServiceAndInit(true);
 
