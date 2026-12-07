@@ -1,7 +1,14 @@
 import chai from 'chai';
 import chaiAsPromised from 'chai-as-promised';
-import { mock, instance, when, anything } from 'ts-mockito';
-import { AuthorizationServiceConfigurationJson, JQueryRequestor, LocalStorageBackend, TokenResponse } from '@openid/appauth';
+import { mock, instance, when, anything, anyNumber, anyString, spy, verify } from 'ts-mockito';
+import {
+  AuthorizationServiceConfigurationJson,
+  Crypto,
+  DefaultCrypto,
+  JQueryRequestor,
+  LocalStorageBackend,
+  TokenResponse,
+} from '@openid/appauth';
 import { Browser, DefaultBrowser } from '../../src/auth-browser';
 import { AuthService } from '../../src/auth-service';
 import { IAuthConfig, AuthenticationType } from '../../src/auth-configuration';
@@ -21,7 +28,7 @@ const token = new TokenResponse({
   issued_at: 1,
 });
 
-async function buildAuthServiceAndInit(withToken: boolean): Promise<AuthService> {
+async function buildAuthServiceAndInit(withToken: boolean, crypto?: Crypto): Promise<AuthService> {
   const mockedRequestorClass: JQueryRequestor = mock(JQueryRequestor);
   const authServiceConfigJson: AuthorizationServiceConfigurationJson = {
     authorization_endpoint: 'https://issuer.example.com/authorize',
@@ -48,7 +55,7 @@ async function buildAuthServiceAndInit(withToken: boolean): Promise<AuthService>
 
   if (withToken) await storage.setItem(TOKEN_RESPONSE_KEY, JSON.stringify(token.toJson()));
 
-  const authService: AuthService = new AuthService(mockedBrowser, new LocalStorageBackend(storage), mockedRequestor);
+  const authService: AuthService = new AuthService(mockedBrowser, new LocalStorageBackend(storage), mockedRequestor, crypto);
 
   const authConfig: IAuthConfig = {
     client_id: 'clientIdTest',
@@ -57,7 +64,7 @@ async function buildAuthServiceAndInit(withToken: boolean): Promise<AuthService>
     redirect_url: 'redirectUrlTest',
     end_session_redirect_url: 'endSessionRedirectTest',
     scopes: `${AuthenticationType.Token}scopesTest`,
-    pkce: false,
+    pkce: crypto !== undefined,
   };
   authService.authConfig = authConfig;
   await authService.init();
@@ -66,6 +73,19 @@ async function buildAuthServiceAndInit(withToken: boolean): Promise<AuthService>
 }
 
 describe('auth service Tests', () => {
+  it(`should reject signIn before init`, async () => {
+    const authService = new AuthService(
+      instance(mock(DefaultBrowser)),
+      new LocalStorageBackend(new Storage()),
+      instance(mock(JQueryRequestor)),
+    );
+
+    let lastAction: IAuthAction | undefined;
+    authService.events$.subscribe((action) => (lastAction = action));
+    await chai.expect(authService.signIn()).to.be.rejectedWith('Trying to sign in before AuthService is initialized!');
+    chai.expect(lastAction?.action).to.equal(AuthActions.SignInFailed);
+  });
+
   it(`should do without error init, signin and signOut`, async () => {
     const authService: AuthService = await buildAuthServiceAndInit(true);
 
@@ -119,5 +139,16 @@ describe('auth service Tests', () => {
   it(`should do without error init, signin and refresh tokens failed`, async () => {
     const authService: AuthService = await buildAuthServiceAndInit(false);
     await authService.refreshToken();
+  });
+
+  it(`should use a custom crypto instance for PKCE and state`, async () => {
+    const crypto = new DefaultCrypto();
+    const cryptoSpy = spy(crypto);
+
+    const authService: AuthService = await buildAuthServiceAndInit(true, crypto);
+    await authService.signOut();
+
+    verify(cryptoSpy.generateRandom(anyNumber())).atLeast(3);
+    verify(cryptoSpy.deriveChallenge(anyString())).atLeast(1);
   });
 });
