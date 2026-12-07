@@ -1,14 +1,24 @@
 name: Build
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     if: "!contains(github.event.head_commit.message, '[ci skip]') && !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]') && !contains(github.event.ref_type, '[tag]')"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: npm ci
@@ -16,3 +26,43 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
 
+  demo:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[ci skip]') && !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]') && !contains(github.event.ref_type, '[tag]')"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - demo: angular-capacitor
+            output: www
+          - demo: react
+            output: dist
+          - demo: vue
+            output: dist
+    name: demo (${{ matrix.demo }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm pack
+      - run: npx playwright install --with-deps chromium
+      - name: Install the demo with this build of ionic-appauth
+        working-directory: demos/${{ matrix.demo }}
+        run: |
+          npm ci
+          npm install --no-audit --no-fund ../../ionic-appauth-$(node -p "require('../../package.json').version").tgz
+      - name: Lint and unit test the demo
+        working-directory: demos/${{ matrix.demo }}
+        run: |
+          npm run lint
+          npm run test:unit
+      - name: Build the demo
+        working-directory: demos/${{ matrix.demo }}
+        run: npm run build
+        env:
+          NG_CLI_ANALYTICS: false
+      - name: Sign in to the demo in a browser
+        run: node test/demo/smoke.mjs demos/${{ matrix.demo }}/${{ matrix.output }}
