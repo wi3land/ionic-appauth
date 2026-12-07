@@ -23,6 +23,7 @@ async function performIonicRequestHandlerAuthReq(url: string | undefined, mocked
   const mockedBrowser = instance(mockedBrowserClass);
 
   const mockedAuthorizationServiceConfigurationClass: AuthorizationServiceConfiguration = mock(AuthorizationServiceConfiguration);
+  when(mockedAuthorizationServiceConfigurationClass.authorizationEndpoint).thenReturn('https://issuer.example.com/authorize');
   const mockedAuthorizationServiceConfiguration = instance(mockedAuthorizationServiceConfigurationClass);
 
   const storage: IonicStorage = new IonicStorage();
