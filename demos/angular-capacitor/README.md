@@ -1,86 +1,113 @@
 # Angular and Capacitor
 
-Configure this app in `src/environments/environment.ts` and run it:
+This demo uses Ionic 9, Angular 22 (standalone components), and Capacitor 9 to sign in with [ionic-appauth](https://github.com/wi3land/ionic-appauth).
 
-```
-npm install
-ionic serve
-```
+## Configure
+
+Set your identity provider's settings in `src/app/core/auth.config.ts`:
+
+| Setting                    | Default                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `client_id`                | `appauth`                                                                       |
+| `server_host`              | `https://localhost:5001`                                                        |
+| `scopes`                   | `openid offline_access`                                                         |
+| `redirect_url`             | `<origin>/auth/callback` on the web, `com.appauth.demo://callback` on devices   |
+| `end_session_redirect_url` | `<origin>/auth/endsession` on the web, `com.appauth.demo://endsession` on devices |
+
+The client must be a public client that uses PKCE. Register all four redirect URIs with your identity provider, for example `http://localhost:4200/auth/callback` and `http://localhost:4200/auth/endsession` for the web.
 
 To see how to configure this app with Okta or Auth0, see [these instructions](https://github.com/oktadev/schematics/#okta-for-ionic).
 
-## iOS
-
-Generate an iOS project with the following command:
+## Run in a browser
 
 ```
-ionic build
-npm i @capacitor/ios
+npm install
+npm start
+```
+
+Open `http://localhost:4200` and click **Sign In**. On the web, the app redirects the current window to your identity provider and back to `/auth/callback`.
+
+Other scripts:
+
+- `npm run build` builds the app into `www`.
+- `npm run lint` runs ESLint, type-checks the end-to-end tests, and checks formatting.
+- `npm test` runs the unit tests with Vitest and the end-to-end tests with Playwright.
+
+On a device, the app opens the identity provider in the system browser with `@capacitor/browser`, and the provider sends the user back with the `com.appauth.demo` custom scheme. The steps below register that scheme.
+
+## iOS
+
+Add the iOS platform:
+
+```
+npm run build
+npm install --save-exact @capacitor/ios@9.1.1
 npx cap add ios
 ```
 
-Add your custom scheme to `ios/App/App/Info.plist`:
+Add your custom scheme to `ios/App/App/Info.plist`, inside the top-level `<dict>`:
 
 ```xml
 <key>CFBundleURLTypes</key>
 <array>
   <dict>
     <key>CFBundleURLName</key>
-    <string>com.getcapacitor.capacitor</string>
+    <string>com.appauth.demo</string>
     <key>CFBundleURLSchemes</key>
     <array>
-      <string>dev.localhost.ionic</string>
-      <string>com.okta.dev-133337</string>
+      <string>com.appauth.demo</string>
     </array>
   </dict>
 </array>
 ```
 
-Then, run your project using the Capacitor CLI:
+The generated `App.swift` already passes opened URLs to Capacitor, which delivers them to the app's `appUrlOpen` listener.
+
+Then run your project with the Capacitor CLI:
 
 ```
 npx cap run ios
 ```
 
-You can also open your project in Xcode and configure code signing.
+You can also open your project in Xcode, configure code signing, and run it from there:
 
 ```
 npx cap open ios
 ```
 
-Then run your app from Xcode.
-
 ## Android
 
-Build and add Capacitor for Android with the following commands:
+Add the Android platform:
 
 ```
-ionic build
-npm i @capacitor/android
+npm run build
+npm install --save-exact @capacitor/android@9.1.1
 npx cap add android
 ```
 
-Add your reverse domain name as the `android:scheme` in `android/app/src/main/AndroidManifest.xml` by adding another `<intent-filter>` above the existing one in the `<activity>` element.
+Add your custom scheme to `android/app/src/main/AndroidManifest.xml` by adding another `<intent-filter>` below the existing one in the `<activity>` element:
 
 ```xml
 <intent-filter>
     <action android:name="android.intent.action.VIEW" />
-    <category android:name="android.intent.category.DEFAULT"/>
+    <category android:name="android.intent.category.DEFAULT" />
     <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="com.okta.dev-133337" /> <!-- or dev.localhost.ionic -->
+    <data android:scheme="com.appauth.demo" />
 </intent-filter>
 ```
 
-Then, run your project using the Capacitor CLI:
+Then run your project with the Capacitor CLI:
 
 ```
 npx cap run android
 ```
 
-You can also open your project in Android Studio and run your app.
+You can also open your project in Android Studio and run it from there:
 
 ```
 npx cap open android
 ```
 
-See [Ionic's iOS](https://ionicframework.com/docs/developing/ios) and [Android Development](https://ionicframework.com/docs/developing/android) docs for more information.
+After you change web code, run `npm run build && npx cap sync` before running the app again.
+
+See Capacitor's [iOS](https://capacitorjs.com/docs/ios) and [Android](https://capacitorjs.com/docs/android) docs for more information.

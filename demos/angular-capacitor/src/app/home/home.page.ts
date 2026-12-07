@@ -1,47 +1,52 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { IAuthAction, AuthActions, AuthService } from 'ionic-appauth';
-import { NavController } from '@ionic/angular';
-import { Subscription } from 'rxjs';
+import { JsonPipe } from '@angular/common';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
+import { AuthActions, AuthService } from 'ionic-appauth';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-home',
-  templateUrl: './home.page.html',
-  styleUrls: ['./home.page.scss'],
+  templateUrl: 'home.page.html',
+  imports: [JsonPipe, IonButton, IonCard, IonCardContent, IonCardHeader, IonContent, IonHeader, IonTitle, IonToolbar],
 })
-export class HomePage implements OnInit, OnDestroy {
-  user$ = this.auth.user$;
-  events$ = this.auth.events$;
-  sub: Subscription;
+export class HomePage {
+  private readonly auth = inject(AuthService);
+  private readonly navCtrl = inject(NavController);
 
-  constructor(
-    private auth: AuthService,
-    private navCtrl: NavController
-  ) { }
+  readonly user = toSignal(this.auth.user$);
+  readonly event = toSignal(this.auth.events$);
 
-  ngOnInit() {
-    this.sub = this.auth.events$.subscribe((action) => this.onSignOutSuccess(action));
+  constructor() {
+    this.auth.events$
+      .pipe(
+        filter((action) => action.action === AuthActions.SignOutSuccess),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe(() => this.navCtrl.navigateRoot('landing'));
+
+    this.auth.loadUserInfo();
   }
 
-  ngOnDestroy() {
-    this.sub.unsubscribe();
+  getUserInfo(): Promise<void> {
+    return this.auth.loadUserInfo();
   }
 
-  private onSignOutSuccess(action: IAuthAction) {
-    if (action.action === AuthActions.SignOutSuccess) {
-      this.navCtrl.navigateRoot('landing');
-    }
+  refreshToken(): Promise<void> {
+    return this.auth.refreshToken();
   }
 
-  public async signOut() {
-    await this.auth.signOut();
+  signOut(): Promise<void> {
+    return this.auth.signOut();
   }
-
-  public async getUserInfo(): Promise<void> {
-    await this.auth.loadUserInfo();
-  }
-
-  public async refreshToken(): Promise<void> {
-    await this.auth.refreshToken();
-  }
-
 }
