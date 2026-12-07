@@ -6,17 +6,20 @@ This demo uses Ionic 9, Angular 22 (standalone components), and Capacitor 9 to s
 
 Set your identity provider's settings in `src/app/core/auth.config.ts`:
 
-| Setting                    | Default                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| `client_id`                | `appauth`                                                                       |
-| `server_host`              | `https://localhost:5001`                                                        |
-| `scopes`                   | `openid offline_access`                                                         |
-| `redirect_url`             | `<origin>/auth/callback` on the web, `com.appauth.demo://callback` on devices   |
+| Setting                    | Default                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `client_id`                | `appauth`                                                                         |
+| `server_host`              | `https://localhost:5001`                                                          |
+| `scopes`                   | `openid offline_access`                                                           |
+| `redirect_url`             | `<origin>/auth/callback` on the web, `com.appauth.demo://callback` on devices     |
 | `end_session_redirect_url` | `<origin>/auth/endsession` on the web, `com.appauth.demo://endsession` on devices |
 
-The client must be a public client that uses PKCE. Register all four redirect URIs with your identity provider, for example `http://localhost:4200/auth/callback` and `http://localhost:4200/auth/endsession` for the web.
+Create a native (public) client that uses PKCE, and register these redirect URIs with your identity provider:
 
-To see how to configure this app with Okta or Auth0, see [these instructions](https://github.com/oktadev/schematics/#okta-for-ionic).
+- Sign-in: `http://localhost:4200/auth/callback` and `com.appauth.demo://callback`
+- Sign-out: `http://localhost:4200/auth/endsession` and `com.appauth.demo://endsession`
+
+The web app calls the provider's discovery, token, and userinfo endpoints from the browser, so the provider must also allow `http://localhost:4200` as a CORS origin. With Okta or Auth0, create a Native application and add these URIs and the origin to it.
 
 ## Run in a browser
 
@@ -31,9 +34,9 @@ Other scripts:
 
 - `npm run build` builds the app into `www`.
 - `npm run lint` runs ESLint, type-checks the end-to-end tests, and checks formatting.
-- `npm test` runs the unit tests with Vitest and the end-to-end tests with Playwright.
+- `npm test` runs the unit tests with Vitest and the end-to-end tests with Playwright. Run `npx playwright install chromium` once before the end-to-end tests.
 
-On a device, the app opens the identity provider in the system browser with `@capacitor/browser`, and the provider sends the user back with the `com.appauth.demo` custom scheme. The steps below register that scheme.
+On a device, the app opens the identity provider in an in-app browser with `@capacitor/browser`, and the provider sends the user back with the `com.appauth.demo` custom scheme. The steps below register that scheme.
 
 ## iOS
 
