@@ -2,7 +2,7 @@ import { Platform } from '@ionic/angular';
 import { Requestor, StorageBackend } from '@openid/appauth';
 import { NgModule, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AuthService, Browser } from 'ionic-appauth';
+import { AuthService, Browser, DefaultBrowser } from 'ionic-appauth';
 import { CapacitorBrowser, CapacitorSecureStorage } from 'ionic-appauth/lib/capacitor';
 import { authFactory } from './factories';
 import { httpFactory } from './factories/http.factory';
@@ -24,7 +24,8 @@ import { HttpClient } from '@angular/common/http';
     },
     {
       provide: Browser,
-      useClass: CapacitorBrowser
+      useFactory: (platform: Platform): Browser => platform.is('hybrid') ? new CapacitorBrowser() : new DefaultBrowser(),
+      deps: [Platform]
     },
     {
       provide: AuthService,
