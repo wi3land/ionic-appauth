@@ -1,10 +1,11 @@
 import { IAuthAction, AuthActions } from './auth-action';
 import { TokenResponse } from '@openid/appauth';
-import { v4 as uuidv4 } from 'uuid';
 import { DefaultAuthSession, IAuthSession } from './auth-session';
 
+let nextObserverId = 0;
+
 export abstract class BaseAuthObserver {
-  protected id = uuidv4();
+  protected id = `observer-${++nextObserverId}`;
   abstract update(action: IAuthAction): void;
 }
 
