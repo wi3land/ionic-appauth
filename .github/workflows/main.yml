@@ -16,3 +16,31 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
 
+  demo:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[ci skip]') && !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.pull_request.title, '[skip ci]') && !contains(github.event.pull_request.title, '[ci skip]') && !contains(github.event.ref_type, '[tag]')"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm pack
+      - run: npx playwright install --with-deps chromium
+      # The Angular demo uses Angular 14, which predates Node 24.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Install the demo with this build of ionic-appauth
+        working-directory: demos/angular-capacitor
+        run: |
+          npm pkg set dependencies.ionic-appauth=file:../../ionic-appauth-$(node -p "require('../../package.json').version").tgz
+          npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Build the demo
+        working-directory: demos/angular-capacitor
+        run: npx ng build
+        env:
+          NG_CLI_ANALYTICS: false
+      - name: Sign in to the demo in a browser
+        run: node test/demo/smoke.mjs demos/angular-capacitor/www
