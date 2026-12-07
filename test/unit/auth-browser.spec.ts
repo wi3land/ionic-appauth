@@ -9,12 +9,9 @@ function instanceGlobalWinMock(mockWin: boolean): void {
   let returnedWin: MockWindow | null = null;
   if (mockWin) returnedWin = new MockWindow();
 
-  const MockBrowser = require('mock-browser').mocks.MockBrowser;
-  const win = new MockBrowser().getWindow();
-  win.open = (url: string, mode: string) => {
-    return returnedWin;
-  };
-  global.window = win;
+  global.window = {
+    open: (url: string, mode: string) => returnedWin,
+  } as any;
 }
 
 describe('auth browser Tests', () => {
