@@ -1,35 +1,31 @@
-/* /src/routes/privateRoute.jsx */
-import React, { useState } from 'react';
-import { Route, Redirect } from 'react-router-dom';
-import { filter, switchMap, take } from 'rxjs/operators';
+import { IonContent, IonPage } from '@ionic/react';
+import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { filter, switchMap } from 'rxjs';
 
 import { Auth } from '../services/AuthService';
 
-export const PrivateRoute = ({component, ...rest}: any) => {
+const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [authenticated, setAuthenticated] = useState<boolean>();
 
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-
-  if (!loaded) {
-    Auth.Instance.initComplete$
-      .pipe(filter(complete => complete),
+  useEffect(() => {
+    const sub = Auth.Instance.initComplete$
+      .pipe(
+        filter((complete) => complete),
         switchMap(() => Auth.Instance.isAuthenticated$),
-        take(1))
-      .subscribe((isAuthenticated) => {
-        setIsAuthenticated(isAuthenticated);
-        setLoaded(true);
-      });
-  }
+      )
+      .subscribe(setAuthenticated);
+    return () => sub.unsubscribe();
+  }, []);
 
-  function renderFn(props: any) {
-    if (loaded) {
-      if (isAuthenticated) {
-        return React.createElement(component, props);
-      }
-      return <Redirect to="/landing"/>
-    }
-    return <p>Loading</p>
+  if (authenticated === undefined) {
+    return (
+      <IonPage>
+        <IonContent className="ion-padding">Loading...</IonContent>
+      </IonPage>
+    );
   }
-
-  return <Route {...rest} render={renderFn}/>;
+  return authenticated ? children : <Navigate to="/landing" replace />;
 };
+
+export default PrivateRoute;

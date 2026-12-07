@@ -1,45 +1,43 @@
 import { App } from '@capacitor/app';
-import { AuthService } from 'ionic-appauth';
+import { Capacitor } from '@capacitor/core';
+import { FetchRequestor } from '@openid/appauth';
+import { AuthService, DefaultBrowser } from 'ionic-appauth';
 import { CapacitorBrowser, CapacitorSecureStorage } from 'ionic-appauth/lib/capacitor';
-import { isPlatform } from '@ionic/vue';
-import { AxiosRequestor } from './AxiosService';
-import { CapacitorRequestor } from './CapacitorService';
 
-export class Auth {
+import { CapacitorRequestor } from './CapacitorRequestor';
 
-  private static authService: AuthService | undefined;
+const isNative = Capacitor.isNativePlatform();
 
-  private static buildAuthInstance() {
-    const requestor = isPlatform('ios') ? new CapacitorRequestor() : new AxiosRequestor();
-    const authService = new AuthService(new CapacitorBrowser(), new CapacitorSecureStorage(), requestor);
-    authService.authConfig = {
-      client_id: 'appauth',
-      server_host: 'https://localhost:5001',
-      redirect_url: isPlatform('capacitor') ? 'com.appauth.demo://callback' : window.location.origin + '/authcallback',
-      end_session_redirect_url: isPlatform('capacitor') ? 'com.appauth.demo://endSession' : window.location.origin + '/endsession',
-      scopes: 'openid offline_access',
-      pkce: true
-    }
+function buildAuthService(): AuthService {
+  const authService = new AuthService(
+    isNative ? new CapacitorBrowser() : new DefaultBrowser(),
+    new CapacitorSecureStorage(),
+    // Native requests bypass the WebView, so the identity provider doesn't need CORS for the app's origin.
+    isNative ? new CapacitorRequestor() : new FetchRequestor(),
+  );
 
-    if (isPlatform('capacitor')) {
-      App.addListener('appUrlOpen', (data: any) => {
-        if ((data.url).indexOf(authService.authConfig.redirect_url) === 0) {
-          authService.authorizationCallback(data.url);
-        } else {
-          authService.endSessionCallback();
-        }
-      });
-    }
+  authService.authConfig = {
+    client_id: 'appauth',
+    server_host: 'https://localhost:5001',
+    redirect_url: isNative ? 'com.appauth.demo://callback' : window.location.origin + '/authcallback',
+    end_session_redirect_url: isNative ? 'com.appauth.demo://endSession' : window.location.origin + '/endsession',
+    scopes: 'openid offline_access',
+    pkce: true,
+  };
 
-    authService.init();
-    return authService;
+  if (isNative) {
+    App.addListener('appUrlOpen', ({ url }) => {
+      if (url.startsWith(authService.authConfig.redirect_url)) {
+        authService.authorizationCallback(url);
+      } else {
+        authService.endSessionCallback();
+      }
+    });
   }
 
-  public static get Instance(): AuthService {
-    if (!this.authService) {
-      this.authService = this.buildAuthInstance();
-    }
-
-    return this.authService;
-  }
+  return authService;
 }
+
+export const Auth = {
+  Instance: buildAuthService(),
+};

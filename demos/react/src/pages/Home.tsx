@@ -1,62 +1,44 @@
-import React, { useState } from 'react';
 import {
+  IonButton,
   IonContent,
   IonHeader,
+  IonPage,
   IonTitle,
   IonToolbar,
-  IonButton,
-  IonPage,
+  useIonRouter,
+  useIonViewDidLeave,
   useIonViewWillEnter,
-  useIonViewDidLeave
 } from '@ionic/react';
+import { AuthActionBuilder, AuthActions } from 'ionic-appauth';
+import { useRef, useState } from 'react';
+import type { Subscription } from 'rxjs';
 
-import { ActionCard, UserInfoCard } from '../components';
+import ActionCard from '../components/ActionCard';
+import UserInfoCard from '../components/UserInfoCard';
 import { Auth } from '../services/AuthService';
-import { AuthActions, AuthActionBuilder } from 'ionic-appauth';
-import { RouteComponentProps } from 'react-router';
-import { Subscription } from 'rxjs';
 
-interface HomePageProps extends RouteComponentProps {
-}
-
-const Home: React.FC<HomePageProps> = (props: HomePageProps) => {
-
-  const [action, setAction] = useState(AuthActionBuilder.Init);
-  const [user, setUser] = useState();
-  let subs: Subscription[] = [];
+const Home: React.FC = () => {
+  const router = useIonRouter();
+  const [action, setAction] = useState(AuthActionBuilder.Init());
+  const [user, setUser] = useState<unknown>();
+  const subs = useRef<Subscription[]>([]);
 
   useIonViewWillEnter(() => {
-    subs.push(
+    subs.current = [
       Auth.Instance.events$.subscribe((action) => {
         setAction(action);
         if (action.action === AuthActions.SignOutSuccess) {
-          props.history.replace('landing');
+          router.push('/landing', 'root', 'replace');
         }
       }),
-      Auth.Instance.user$.subscribe((user) => {
-        setUser(user)
-      })
-    )
+      Auth.Instance.user$.subscribe(setUser),
+    ];
+    Auth.Instance.loadUserInfo();
   });
 
   useIonViewDidLeave(() => {
-    subs.forEach(sub => sub.unsubscribe());
+    subs.current.forEach((sub) => sub.unsubscribe());
   });
-
-  function handleSignOut(e: any) {
-    e.preventDefault();
-    Auth.Instance.signOut();
-  }
-
-  function handleRefresh(e: any) {
-    e.preventDefault();
-    Auth.Instance.refreshToken();
-  }
-
-  function handleGetUserDetails(e: any) {
-    e.preventDefault();
-    Auth.Instance.loadUserInfo();
-  }
 
   return (
     <IonPage>
@@ -66,11 +48,11 @@ const Home: React.FC<HomePageProps> = (props: HomePageProps) => {
         </IonToolbar>
       </IonHeader>
       <IonContent>
-        <IonButton onClick={handleGetUserDetails}>Get User Details</IonButton>
-        <IonButton onClick={handleRefresh}>Refresh Token</IonButton>
-        <IonButton onClick={handleSignOut}>Sign Out</IonButton>
-        <ActionCard action={action}></ActionCard>
-        {user && <UserInfoCard user={user}></UserInfoCard>}
+        <IonButton onClick={() => Auth.Instance.loadUserInfo()}>Get User Details</IonButton>
+        <IonButton onClick={() => Auth.Instance.refreshToken()}>Refresh Token</IonButton>
+        <IonButton onClick={() => Auth.Instance.signOut()}>Sign Out</IonButton>
+        <ActionCard action={action} />
+        {user !== undefined && <UserInfoCard user={user} />}
       </IonContent>
     </IonPage>
   );
